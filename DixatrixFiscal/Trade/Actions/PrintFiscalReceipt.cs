@@ -1,0 +1,22 @@
+﻿using System.Text.Json.Serialization;
+
+namespace DaSimple.FiscalTrade.Actions
+{
+    public static class PrintFiscalReceipt
+    {
+        public sealed class Params
+        {
+            [JsonPropertyName("guid")]
+            public string Id { get; set; }
+
+            [JsonPropertyName("type")]
+            public string Type { get; set; }
+        }
+
+        public sealed class Result
+        {
+            [JsonPropertyName("filebase64")]
+            public string FileContent { get; set; }
+        }
+    }
+}
