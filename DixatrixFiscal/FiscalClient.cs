@@ -2,25 +2,32 @@
 using RestSharp;
 using RestSharp.Authenticators;
 using System;
-using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using static System.Collections.Specialized.BitVector32;
 
 namespace Dixatrix.Fiscal
 {
-    public partial class FiscalClient : IDisposable
+    public abstract class FiscalClient : IDisposable
     {
         private RestClient restClient;
+        private string authenticationUsername;
+        private string authenticationPassword;
+        private string authenticationClientId;
+        private string authenticationNotes;
         private string token;
 
         public FiscalClient() { }
 
-        public void Connect(string url, string httpUsername = "", string httpPassword = "") {
+        public void Connect(string url, string httpUsername = "", string httpPassword = "", int timeout = 60) {
             if (url.EndsWith("/"))
             {
                 url = url.Substring(0, url.Length - 1);
             }
-            var clientOptions = new RestClientOptions(url);
+            var clientOptions = new RestClientOptions(url)
+            {
+                Timeout = TimeSpan.FromSeconds(timeout)
+            };
             if (!string.IsNullOrEmpty(httpUsername) && !string.IsNullOrEmpty(httpPassword))
             {
                 clientOptions.Authenticator = new HttpBasicAuthenticator(httpUsername, httpPassword);
@@ -30,15 +37,11 @@ namespace Dixatrix.Fiscal
 
         public void Authenticate(string username, string password, string clientId, string notes = "")
         {
-            var payload = new AuthenticateUser.Params()
-            {
-                Username = username,
-                Password = password,
-                ClientId = clientId,
-                OtherInfo = notes
-            };
-            var result = Call<AuthenticateUser.Params, AuthenticateUser.Result>("authenticateuser", payload);
-            token = result.Token;
+            authenticationUsername = username;
+            authenticationPassword = password;
+            authenticationClientId = clientId;
+            authenticationNotes = notes;
+            token = null;
         }
 
         /*public void SendDeviceInfo()
@@ -46,15 +49,15 @@ namespace Dixatrix.Fiscal
 
         }*/
 
-        public string DirectAsJson<P, D>(string action, string json)
+        public string ExecuteAsJson(string action)
         {
-            var payload = JsonSerializer.Deserialize<P>(json);
-            return JsonSerializer.Serialize(CallWithToken<P, D>(action, payload));
+            return PrintAsJson(() => CallWithToken<object>(action));
         }
 
-        public string DirectAsJson<D>(string action)
+        public string ExecuteAsJson(string action, string json)
         {
-            return JsonSerializer.Serialize(CallWithToken<D>(action));
+            var payload = JsonSerializer.Deserialize<object>(json);
+            return PrintAsJson(() => CallWithToken<object, object>(action, payload));
         }
 
         public void Dispose()
@@ -65,38 +68,94 @@ namespace Dixatrix.Fiscal
 
         protected D Call<P, D>(string action, P payload)
         {
-            var request = new Request<P>()
+            var request = new FiscalRequest<P>()
             {
                 Action = action,
                 Payload = payload
             };
-            var response = restClient.PostJson<Request<P>, Response<D>>("/hs/forrequest/postrequest/", request);
-            if (response.Code != "99")
+            var restRequest = new RestRequest("/hs/forrequest/postrequest/").AddJsonBody(request);
+            var restResponse = restClient.ExecutePost<FiscalResponse<D>>(restRequest);
+            if (restResponse.IsSuccessful)
             {
-                throw new Exception(); // TODO
+                // https://github.com/restsharp/RestSharp/blob/dev/src/RestSharp/Response/RestResponseBase.cs#L144
+                var response = restResponse.Data;
+                if (response.Code == "99")
+                {
+                    return response.Data;
+                }
+                throw new FiscalException(response.Code, response.Message);
             }
-            return response.Data;
+            if (restResponse.StatusCode == 0)
+            {
+                throw new Exception("Is offline");
+            }
+            if (restResponse.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                throw new Exception("Invalid JSON received");
+            }
+            throw new Exception("Received unsuccessful HTTP status code " + (int)restResponse.StatusCode);
+        }
+
+        protected void CreateSessionToken()
+        {
+            var result = Call<AuthenticateUser.Params, AuthenticateUser.Result>("authenticateuser", new AuthenticateUser.Params()
+            {
+                Username = authenticationUsername,
+                Password = authenticationPassword,
+                ClientId = authenticationClientId,
+                OtherInfo = authenticationNotes
+            });
+            token = result.Token;
         }
 
         protected D CallWithToken<P, D>(string action, P payload)
         {
-            var payloadWithToken = JsonSerializer.SerializeToNode(payload);
-            payloadWithToken.AsObject().Add("token", token);
-            // var payloadWithToken = payloadWithoutToken.Deserialize();
-            // try { ... 
-            var result = Call<JsonNode, D>(action, payloadWithToken);
-            return result;
+            return CallWithToken<P, D>(action, JsonSerializer.SerializeToNode(payload).AsObject());
         }
 
         protected D CallWithToken<D>(string action)
         {
-            var payload = new JsonObject(new List<KeyValuePair<string, JsonNode>>()
+            return CallWithToken<object, D>(action, new JsonObject());
+        }
+
+        protected string PrintAsJson<D>(Func<D> callback)
+        {
+            try
             {
-                new KeyValuePair<string, JsonNode>("token", JsonValue.Create(token))
-            });
-            // try { ... 
-            var result = Call<JsonObject, D>(action, payload);
-            return result;
+                return JsonSerializer.Serialize(callback());
+            }
+            catch (Exception e)
+            {
+                return e.Message;
+            }
+        }
+
+        private D CallWithToken<P, D>(string action, JsonObject payload)
+        {
+            if (string.IsNullOrEmpty(token))
+            {
+                CreateSessionToken();
+            }
+            try
+            {
+                payload.Add("token", token);
+                var result = Call<JsonNode, D>(action, payload);
+                token = token.Substring(0, 10);
+                return result;
+            }
+            catch (FiscalException e)
+            {
+                if (e.Message == "Is Not Find User")
+                {
+                    CreateSessionToken();
+                    payload.Remove("token");
+                    return CallWithToken<P, D>(action, payload);
+                }
+                else
+                {
+                    throw e;
+                }
+            }
         }
     }
 }

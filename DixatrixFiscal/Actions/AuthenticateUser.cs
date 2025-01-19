@@ -1,4 +1,4 @@
-﻿using DaSimple.FiscalTrade.Symbols;
+﻿using Dixatrix.Fiscal.Symbols;
 using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
@@ -34,8 +34,8 @@ namespace Dixatrix.Fiscal.Actions
             [JsonPropertyName("expires")]
             public DateTime ExpiresDateTime { get; set; }
 
-            [JsonPropertyName("terminal")]
-            public PaymentTerminalEntryWithFlag Terminal { get; set; }
+            //[JsonPropertyName("terminal")]
+            //public PaymentTerminalEntryWithFlag Terminal { get; set; }
 
             [JsonPropertyName("token")]
             public string Token { get; set; }

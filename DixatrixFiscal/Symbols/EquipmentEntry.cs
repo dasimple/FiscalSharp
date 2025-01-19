@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace DaSimple.FiscalTrade.Symbols
+namespace Dixatrix.Fiscal.Symbols
 {
     public class EquipmentEntry
     {

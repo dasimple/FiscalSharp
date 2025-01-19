@@ -1,4 +1,4 @@
-﻿namespace DaSimple.FiscalTrade.Enums
+﻿namespace Dixatrix.Fiscal.Trade.Enums
 {
     public static class ReportType
     {

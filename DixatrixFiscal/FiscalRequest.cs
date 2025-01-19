@@ -2,7 +2,7 @@
 
 namespace Dixatrix.Fiscal
 {
-    internal sealed class Request<T>
+    internal sealed class FiscalRequest<T>
     {
         [JsonPropertyName("url")]
         public string Action { get; set; }

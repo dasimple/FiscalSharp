@@ -1,8 +1,8 @@
-﻿using DaSimple.FiscalTrade.Symbols;
+﻿using Dixatrix.Fiscal.Symbols;
 using System;
 using System.Text.Json.Serialization;
 
-namespace DaSimple.FiscalTrade.Actions
+namespace Dixatrix.Fiscal.Trade.Actions
 {
     public static class AddFiscalReport
     {

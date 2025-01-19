@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace Dixatrix.Fiscal
 {
-    internal sealed class Response<T>
+    internal sealed class FiscalResponse<T>
     {
         [JsonPropertyName("return")]
         public string Code { get; set; }

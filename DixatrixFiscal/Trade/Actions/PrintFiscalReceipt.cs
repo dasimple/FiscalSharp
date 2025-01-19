@@ -1,6 +1,6 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace DaSimple.FiscalTrade.Actions
+namespace Dixatrix.Fiscal.Trade.Actions
 {
     public static class PrintFiscalReceipt
     {
