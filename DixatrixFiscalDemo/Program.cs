@@ -1,4 +1,5 @@
 ﻿using Dixatrix.Fiscal.Trade;
+using System;
 
 namespace Dixatrix.FiscalDemo
 {
@@ -6,10 +7,19 @@ namespace Dixatrix.FiscalDemo
     {
         internal static void Main()
         {
-            var client = new FiscalTradeClient();
-            client.Connect("http://my.dixatrix.com:9880/fisctrade", "app", "wasea2023");
-            client.Authenticate("demo", "wasea", "2ce25078-ab21-4402-8205-962e6344760b", "Library C# demo");
-            System.Console.WriteLine(client.GetGoodsAsJson());
+            try
+            {
+                var client = new FiscalTradeClient();
+                client.Connect("http://my.dixatrix.com:9880/fisctrade", "app", "wasea2023");
+                client.Authenticate("demo", "wasea", "2ce25078-ab21-4402-8205-962e6344760b", "Library C# demo");
+                Console.WriteLine(client.GetFiscalReceiptsAsJson());
+                Console.WriteLine(client.GetGoodsAsJson());
+                //Console.WriteLine(client.OutputServiceReceipt());
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("ERROR: " + ex.ToString());
+            }
         }
     }
 }
