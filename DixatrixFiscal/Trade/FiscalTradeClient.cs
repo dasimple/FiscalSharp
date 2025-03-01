@@ -162,12 +162,12 @@ namespace Dixatrix.Fiscal.Trade
             });
         }
 
-        public bool SendFiscalReport(string guid, string type, string recipient)
+        public bool SendFiscalReport(string guid, string recipient)
         {
             return SendItem("sendFiscalReport", new SendFiscalReport.Params()
             {
                 Id = guid,
-                Type = type,
+                Type = "1",
                 Recipient = recipient
             });
         }
@@ -247,12 +247,12 @@ namespace Dixatrix.Fiscal.Trade
             });
         }
 
-        public bool SendReport(string guid, string type, string recipient)
+        public bool SendReport(string guid, string recipient)
         {
             return SendItem("sendReport", new SendReport.Params()
             {
                 Id = guid,
-                Type = type,
+                Type = "1",
                 Recipient = recipient
             });
         }
@@ -332,12 +332,12 @@ namespace Dixatrix.Fiscal.Trade
             });
         }
 
-        public bool SendServiceReceipt(string guid, string type, string recipient)
+        public bool SendServiceReceipt(string guid, string recipient)
         {
             return SendItem("sendServiceReceipt", new SendServiceReceipt.Params()
             {
                 Id = guid,
-                Type = type,
+                Type = "1",
                 Recipient = recipient
             });
         }
@@ -348,7 +348,7 @@ namespace Dixatrix.Fiscal.Trade
             {
                 var result = CallWithToken<P, object>(action, payload);
                 var element = JsonSerializer.SerializeToElement(result);
-                return element.GetProperty("FileContent").GetString();
+                return element.GetProperty("filebase64").GetString();
             }
             catch (Exception e)
             {

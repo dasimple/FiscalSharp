@@ -4,11 +4,10 @@ using RestSharp.Authenticators;
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using static System.Collections.Specialized.BitVector32;
 
 namespace Dixatrix.Fiscal
 {
-    public abstract class FiscalClient : IDisposable
+    public class FiscalClient : IDisposable
     {
         private RestClient restClient;
         private string authenticationUsername;
@@ -139,16 +138,14 @@ namespace Dixatrix.Fiscal
             try
             {
                 payload.Add("token", token);
-                var result = Call<JsonNode, D>(action, payload);
-                token = token.Substring(0, 10);
-                return result;
+                return Call<JsonNode, D>(action, payload);
             }
             catch (FiscalException e)
             {
                 if (e.Message == "Is Not Find User")
                 {
-                    CreateSessionToken();
                     payload.Remove("token");
+                    CreateSessionToken();
                     return CallWithToken<P, D>(action, payload);
                 }
                 else

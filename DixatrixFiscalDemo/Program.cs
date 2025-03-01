@@ -14,7 +14,9 @@ namespace Dixatrix.FiscalDemo
                 client.Authenticate("demo", "wasea", "2ce25078-ab21-4402-8205-962e6344760b", "Library C# demo");
                 Console.WriteLine(client.GetFiscalReceiptsAsJson());
                 Console.WriteLine(client.GetGoodsAsJson());
-                //Console.WriteLine(client.OutputServiceReceipt());
+                Console.WriteLine(client.GetReportsAsJson());
+                //Console.WriteLine(client.OutputReport("...", "pdf"));
+                //Console.WriteLine(client.OutputServiceReceipt("...", "html));
             }
             catch (Exception ex)
             {

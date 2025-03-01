@@ -8,9 +8,6 @@ namespace Dixatrix.Fiscal.Trade.Actions
 
         public sealed class Params
         {
-            [JsonPropertyName("token")]
-            public string Token { get; set; }
-
             [JsonPropertyName("guid")]
             public string Id { get; set; }
 
