@@ -16,6 +16,15 @@ namespace Dixatrix.Fiscal
         private string authenticationNotes;
         private string token;
 
+        static FiscalClient()
+        {
+            System.Net.ServicePointManager.SecurityProtocol =
+                System.Net.SecurityProtocolType.Tls |
+                System.Net.SecurityProtocolType.Tls11 |
+                System.Net.SecurityProtocolType.Tls12 |
+                System.Net.SecurityProtocolType.Tls13;
+        }
+
         public FiscalClient() { }
 
         public void Connect(string url, string httpUsername = "", string httpPassword = "", int timeout = 60) {
@@ -86,7 +95,7 @@ namespace Dixatrix.Fiscal
             }
             if (restResponse.StatusCode == 0)
             {
-                throw new Exception("Is offline");
+                throw new Exception(restResponse.ErrorMessage);
             }
             if (restResponse.StatusCode == System.Net.HttpStatusCode.OK)
             {
