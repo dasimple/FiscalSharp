@@ -2,7 +2,7 @@
 
 namespace Dixatrix.Fiscal.Trade.Symbols
 {
-    public class GetTxtFiscalReceiptTableItem
+    public class ReceiptTableItemText
     {
         [JsonPropertyName("Content")]
         public string Content { get; set; }
@@ -20,6 +20,6 @@ namespace Dixatrix.Fiscal.Trade.Symbols
         public string Total { get; set; }
 
         [JsonPropertyName("Other")]
-        public GetTxtFiscalReceiptTableItemOther Other { get; set; }
+        public FiscalReceiptTableItemOtherText Other { get; set; }
     }
 }

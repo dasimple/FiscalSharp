@@ -2,11 +2,8 @@
 
 namespace Dixatrix.Fiscal.Trade.Symbols
 {
-    public class GetTxtReportData
+    public class ReceiptDataText
     {
-        [JsonPropertyName("TextRaport")]
-        public string Content { get; set; }
-
         [JsonPropertyName("Date")]
         public string Date { get; set; }
 
@@ -15,6 +12,9 @@ namespace Dixatrix.Fiscal.Trade.Symbols
 
         [JsonPropertyName("Id")]
         public string Id { get; set; }
+
+        [JsonPropertyName("Number")]
+        public string Number { get; set; }
 
         [JsonPropertyName("NumberZ")]
         public string NumberZ { get; set; }
@@ -27,6 +27,9 @@ namespace Dixatrix.Fiscal.Trade.Symbols
 
         [JsonPropertyName("RegistrationNumber")]
         public string RegistrationNumber { get; set; }
+
+        [JsonPropertyName("QRCode")]
+        public string QRCode { get; set; }
 
         [JsonPropertyName("ID_MEV")]
         public string MevId { get; set; }

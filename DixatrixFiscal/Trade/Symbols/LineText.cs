@@ -2,7 +2,7 @@
 
 namespace Dixatrix.Fiscal.Trade.Symbols
 {
-    public class GetTxtTextItem
+    public class LineText
     {
         [JsonPropertyName("Text")]
         public string Text { get; set; }
