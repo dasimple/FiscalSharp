@@ -74,11 +74,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public JsonElement GetFiscalReceiptByCustomId(string id)
         {
-            var payload = new JsonObject
-            {
-                { "eguid", id }
-            };
-            return CallWithToken<JsonObject, JsonElement>("requestbyeguidFiscalReceipt", payload);
+            return GetItemByCustomId("requestbyeguidFiscalReceipt", id);
         }
 
         public string GetFiscalReceiptByCustomIdAsJson(string id)
@@ -88,11 +84,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public FiscalReceiptText GetFiscalReceiptContent(string guid)
         {
-            var payload = new JsonObject
-            {
-                { "guid", guid }
-            };
-            return CallWithToken<JsonObject, FiscalReceiptText>("gettxtFiscalReceipt", payload);
+            return GetItemContent<FiscalReceiptText>("gettxtFiscalReceipt", guid);
         }
 
         public string GetFiscalReceiptContentAsJson(string guid)
@@ -199,11 +191,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public JsonElement GetReportByCustomId(string id)
         {
-            var payload = new JsonObject
-            {
-                { "eguid", id }
-            };
-            return CallWithToken<JsonObject, JsonElement>("requestbyeguidReport", payload);
+            return GetItemByCustomId("requestbyeguidReport", id);
         }
 
         public string GetReportByCustomIdAsJson(string id)
@@ -213,11 +201,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public ReportText GetReportContent(string guid)
         {
-            var payload = new JsonObject
-            {
-                { "guid", guid }
-            };
-            return CallWithToken<JsonObject, ReportText>("gettxtReport", payload);
+            return GetItemContent<ReportText>("gettxtReport", guid);
         }
 
         public string GetReportContentAsJson(string guid)
@@ -283,11 +267,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public JsonElement GetServiceReceiptByCustomId(string id)
         {
-            var payload = new JsonObject
-            {
-                { "eguid", id }
-            };
-            return CallWithToken<JsonObject, JsonElement>("requestbyeguidServiceReceipt", payload);
+            return GetItemByCustomId("requestbyeguidServiceReceipt", id);
         }
 
         public string GetServiceReceiptByCustomIdAsJson(string id)
@@ -297,11 +277,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public ServiceReceiptText GetServiceReceiptContent(string guid)
         {
-            var payload = new JsonObject
-            {
-                { "guid", guid }
-            };
-            return CallWithToken<JsonObject, ServiceReceiptText>("gettxtServiceReceipt", payload);
+            return GetItemContent<ServiceReceiptText>("gettxtServiceReceipt", guid);
         }
 
         public string GetServiceReceiptContentAsJson(string guid)
@@ -350,6 +326,24 @@ namespace Dixatrix.Fiscal.Trade
                     throw e;
                 }
             }
+        }
+
+        private JsonElement GetItemByCustomId(string action, string id)
+        {
+            var payload = new JsonObject
+            {
+                { "eguid", id }
+            };
+            return CallWithToken<JsonObject, JsonElement>(action, payload);
+        }
+
+        private T GetItemContent<T>(string action, string guid)
+        {
+            var payload = new JsonObject
+            {
+                { "guid", guid }
+            };
+            return CallWithToken<JsonObject, T>(action, payload);
         }
 
         private string OutputItem(string action, string guid, string type)
