@@ -59,13 +59,13 @@ namespace Dixatrix.Fiscal
 
         public string ExecuteAsJson(string action)
         {
-            return PrintAsJson(() => CallWithToken<object>(action));
+            return PrintAsJson(() => CallWithToken(action, null));
         }
 
-        public string ExecuteAsJson(string action, string json)
+        public string ExecuteWithAsJson(string action, string json)
         {
-            var payload = JsonSerializer.Deserialize<object>(json);
-            return PrintAsJson(() => CallWithToken<object, object>(action, payload));
+            var payload = JsonSerializer.Deserialize<JsonObject>(json);
+            return PrintAsJson(() => CallWithToken(action, payload));
         }
 
         public void Dispose()
@@ -116,16 +116,6 @@ namespace Dixatrix.Fiscal
             token = result.Token;
         }
 
-        protected D CallWithToken<P, D>(string action, P payload)
-        {
-            return CallWithToken<P, D>(action, JsonSerializer.SerializeToNode(payload).AsObject());
-        }
-
-        protected D CallWithToken<D>(string action)
-        {
-            return CallWithToken<object, D>(action, new JsonObject());
-        }
-
         protected string PrintAsJson<D>(Func<D> callback)
         {
             try
@@ -138,7 +128,7 @@ namespace Dixatrix.Fiscal
             }
         }
 
-        private D CallWithToken<P, D>(string action, JsonObject payload)
+        protected JsonElement CallWithToken(string action, JsonObject payload)
         {
             if (string.IsNullOrEmpty(token))
             {
@@ -146,8 +136,12 @@ namespace Dixatrix.Fiscal
             }
             try
             {
+                if (payload == null)
+                {
+                    payload = new JsonObject();
+                }
                 payload.Add("token", token);
-                return Call<JsonNode, D>(action, payload);
+                return Call<JsonObject, JsonElement>(action, payload);
             }
             catch (FiscalException e)
             {
@@ -155,7 +149,7 @@ namespace Dixatrix.Fiscal
                 {
                     payload.Remove("token");
                     CreateSessionToken();
-                    return CallWithToken<P, D>(action, payload);
+                    return CallWithToken(action, payload);
                 }
                 else
                 {
