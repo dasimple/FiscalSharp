@@ -1,7 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net481</TargetFramework>
+    <TargetFramework>net472</TargetFramework>
+    <RootNamespace>Dixatrix.Fiscal</RootNamespace>
     <!--<DebugType>none</DebugType>-->
   </PropertyGroup>
 
@@ -13,33 +14,33 @@
   <Target Name="ILMergeDebug">
     <Exec Command="$(ILMergeConsolePath) ^
           /out:bin\Debug\DixatrixFiscal.dll ^
-          bin\Debug\net481\DixatrixFiscal.dll ^
-          bin\Debug\net481\Microsoft.Bcl.AsyncInterfaces.dll ^
-          bin\Debug\net481\RestSharp.dll ^
-          bin\Debug\net481\System.Buffers.dll ^
-          bin\Debug\net481\System.Memory.dll ^
-          bin\Debug\net481\System.Numerics.Vectors.dll ^
-          bin\Debug\net481\System.Runtime.CompilerServices.Unsafe.dll ^
-          bin\Debug\net481\System.Text.Encodings.Web.dll ^
-          bin\Debug\net481\System.Text.Json.dll ^
-          bin\Debug\net481\System.Threading.Tasks.Extensions.dll ^
-          bin\Debug\net481\System.ValueTuple.dll" />
+          bin\Debug\net472\DixatrixFiscal.dll ^
+          bin\Debug\net472\Microsoft.Bcl.AsyncInterfaces.dll ^
+          bin\Debug\net472\RestSharp.dll ^
+          bin\Debug\net472\System.Buffers.dll ^
+          bin\Debug\net472\System.Memory.dll ^
+          bin\Debug\net472\System.Numerics.Vectors.dll ^
+          bin\Debug\net472\System.Runtime.CompilerServices.Unsafe.dll ^
+          bin\Debug\net472\System.Text.Encodings.Web.dll ^
+          bin\Debug\net472\System.Text.Json.dll ^
+          bin\Debug\net472\System.Threading.Tasks.Extensions.dll ^
+          bin\Debug\net472\System.ValueTuple.dll" />
   </Target>
 
   <Target Name="ILMergeRelease">
     <Exec Command="$(ILMergeConsolePath) ^
           /out:bin\Release\DixatrixFiscal.dll ^
-          bin\Release\net481\DixatrixFiscal.dll ^
-          bin\Release\net481\Microsoft.Bcl.AsyncInterfaces.dll ^
-          bin\Release\net481\RestSharp.dll ^
-          bin\Release\net481\System.Buffers.dll ^
-          bin\Release\net481\System.Memory.dll ^
-          bin\Release\net481\System.Numerics.Vectors.dll ^
-          bin\Release\net481\System.Runtime.CompilerServices.Unsafe.dll ^
-          bin\Release\net481\System.Text.Encodings.Web.dll ^
-          bin\Release\net481\System.Text.Json.dll ^
-          bin\Release\net481\System.Threading.Tasks.Extensions.dll ^
-          bin\Release\net481\System.ValueTuple.dll" />
+          bin\Release\net472\DixatrixFiscal.dll ^
+          bin\Release\net472\Microsoft.Bcl.AsyncInterfaces.dll ^
+          bin\Release\net472\RestSharp.dll ^
+          bin\Release\net472\System.Buffers.dll ^
+          bin\Release\net472\System.Memory.dll ^
+          bin\Release\net472\System.Numerics.Vectors.dll ^
+          bin\Release\net472\System.Runtime.CompilerServices.Unsafe.dll ^
+          bin\Release\net472\System.Text.Encodings.Web.dll ^
+          bin\Release\net472\System.Text.Json.dll ^
+          bin\Release\net472\System.Threading.Tasks.Extensions.dll ^
+          bin\Release\net472\System.ValueTuple.dll" />
   </Target>
 
 </Project>

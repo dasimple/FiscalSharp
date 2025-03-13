@@ -21,8 +21,8 @@ namespace Dixatrix.Fiscal
             System.Net.ServicePointManager.SecurityProtocol =
                 System.Net.SecurityProtocolType.Tls |
                 System.Net.SecurityProtocolType.Tls11 |
-                System.Net.SecurityProtocolType.Tls12 |
-                System.Net.SecurityProtocolType.Tls13;
+                System.Net.SecurityProtocolType.Tls12/* |
+                System.Net.SecurityProtocolType.Tls13*/;
         }
 
         public FiscalClient() { }
