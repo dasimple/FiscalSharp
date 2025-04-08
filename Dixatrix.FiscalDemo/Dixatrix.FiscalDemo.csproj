@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DixatrixFiscal\DixatrixFiscal.csproj" />
+    <ProjectReference Include="..\Dixatrix.Fiscal\Dixatrix.Fiscal.csproj" />
   </ItemGroup>
 
 </Project>
