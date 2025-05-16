@@ -1,5 +1,4 @@
-﻿using Dixatrix.Fiscal.Actions;
-using RestSharp;
+﻿using RestSharp;
 using RestSharp.Authenticators;
 using System;
 using System.Text.Json;
@@ -9,12 +8,18 @@ namespace Dixatrix.Fiscal
 {
     public class FiscalClient : IDisposable
     {
+        #region Constants
+        public const string NotFoundUserError = "Is Not Find User";
+        public const string NoAccessError = "Is Not User Acces";
+        #endregion
+
         private RestClient restClient;
         private string authenticationUsername;
         private string authenticationPassword;
         private string authenticationClientId;
         private string authenticationNotes;
-        private string token;
+        private JsonElement session;
+        private string sessionToken;
 
         static FiscalClient()
         {
@@ -49,23 +54,48 @@ namespace Dixatrix.Fiscal
             authenticationPassword = password;
             authenticationClientId = clientId;
             authenticationNotes = notes;
-            token = null;
+            ResetSession();
         }
 
-        /*public void SendDeviceInfo()
+        public void ResetSession()
         {
+            session = new JsonElement();
+            sessionToken = null;
+        }
 
-        }*/
+        public JsonElement GetSession(bool recreate = false)
+        {
+            if (recreate || string.IsNullOrEmpty(sessionToken))
+            {
+                CreateSessionToken();
+            }
+            return session;
+        }
+
+        public string GetSessionAsJson(bool recreate = false)
+        {
+            return PrintAsJson(() => GetSession(recreate));
+        }
+
+        public JsonElement Execute(string action)
+        {
+            return CallWithToken(action);
+        }
 
         public string ExecuteAsJson(string action)
         {
-            return PrintAsJson(() => CallWithToken(action, null));
+            return PrintAsJson(() => Execute(action));
+        }
+
+        public JsonElement ExecuteWith(string action, JsonObject payload)
+        {
+            return CallWithToken(action, payload);
         }
 
         public string ExecuteWithAsJson(string action, string json)
         {
             var payload = JsonSerializer.Deserialize<JsonObject>(json);
-            return PrintAsJson(() => CallWithToken(action, payload));
+            return PrintAsJson(() => ExecuteWith(action, payload));
         }
 
         public void Dispose()
@@ -74,24 +104,27 @@ namespace Dixatrix.Fiscal
             GC.SuppressFinalize(this);
         }
 
-        protected D Call<P, D>(string action, P payload)
+        protected JsonElement Call(string action, JsonObject payload)
         {
-            var request = new FiscalRequest<P>()
+            var request = new JsonObject
             {
-                Action = action,
-                Payload = payload
+                { "url", action },
+                { "data_url", payload }
             };
             var restRequest = new RestRequest("/hs/forrequest/postrequest/").AddJsonBody(request);
-            var restResponse = restClient.ExecutePost<FiscalResponse<D>>(restRequest);
+            var restResponse = restClient.ExecutePost<JsonDocument>(restRequest);
             if (restResponse.IsSuccessful)
             {
                 // https://github.com/restsharp/RestSharp/blob/dev/src/RestSharp/Response/RestResponseBase.cs#L144
-                var response = restResponse.Data;
-                if (response.Code == "99")
+                var responseJson = restResponse.Data;
+                var response = responseJson.RootElement;
+                var responseCode = response.GetProperty("return").GetString();
+                if (responseCode == "99")
                 {
-                    return response.Data;
+                    return response.GetProperty("data");
                 }
-                throw new FiscalException(response.Code, response.Message);
+                var responseMessage = response.GetProperty("message").GetString();
+                throw new FiscalException(responseCode, responseMessage);
             }
             if (restResponse.StatusCode == 0)
             {
@@ -101,19 +134,24 @@ namespace Dixatrix.Fiscal
             {
                 throw new Exception("Invalid JSON received");
             }
+            if (restResponse.StatusCode == System.Net.HttpStatusCode.InternalServerError)
+            {
+                throw new Exception("Server error: " + restResponse.Content);
+            }
             throw new Exception("Received unsuccessful HTTP status code " + (int)restResponse.StatusCode);
         }
 
         protected void CreateSessionToken()
         {
-            var result = Call<AuthenticateUser.Params, AuthenticateUser.Result>("authenticateuser", new AuthenticateUser.Params()
+            var payload = new JsonObject
             {
-                Username = authenticationUsername,
-                Password = authenticationPassword,
-                ClientId = authenticationClientId,
-                OtherInfo = authenticationNotes
-            });
-            token = result.Token;
+                { "username", authenticationUsername },
+                { "password", authenticationPassword },
+                { "clientid", authenticationClientId },
+                { "otherinfo", authenticationNotes }
+            };
+            session = Call("authenticateuser", payload);
+            sessionToken = session.GetProperty("token").GetString();
         }
 
         protected string PrintAsJson<D>(Func<D> callback)
@@ -128,9 +166,9 @@ namespace Dixatrix.Fiscal
             }
         }
 
-        protected JsonElement CallWithToken(string action, JsonObject payload)
+        protected JsonElement CallWithToken(string action, JsonObject payload = null)
         {
-            if (string.IsNullOrEmpty(token))
+            if (string.IsNullOrEmpty(sessionToken))
             {
                 CreateSessionToken();
             }
@@ -140,8 +178,8 @@ namespace Dixatrix.Fiscal
                 {
                     payload = new JsonObject();
                 }
-                payload.Add("token", token);
-                return Call<JsonObject, JsonElement>(action, payload);
+                payload.Add("token", sessionToken);
+                return Call(action, payload);
             }
             catch (FiscalException e)
             {

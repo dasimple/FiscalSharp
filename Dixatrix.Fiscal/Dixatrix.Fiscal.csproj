@@ -2,44 +2,18 @@
 
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <!--<DebugType>none</DebugType>-->
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="ilmerge" Version="3.0.41" />
-    <PackageReference Include="RestSharp" Version="112.0.0" />
+    <PackageReference Include="ILMerge.MSBuild.Task" Version="1.0.7" />
   </ItemGroup>
 
-  <Target Name="ILMergeDebug">
-    <Exec Command="$(ILMergeConsolePath) ^
-          /out:bin\Debug\DixatrixFiscal.dll ^
-          bin\Debug\net472\DixatrixFiscal.dll ^
-          bin\Debug\net472\Microsoft.Bcl.AsyncInterfaces.dll ^
-          bin\Debug\net472\RestSharp.dll ^
-          bin\Debug\net472\System.Buffers.dll ^
-          bin\Debug\net472\System.Memory.dll ^
-          bin\Debug\net472\System.Numerics.Vectors.dll ^
-          bin\Debug\net472\System.Runtime.CompilerServices.Unsafe.dll ^
-          bin\Debug\net472\System.Text.Encodings.Web.dll ^
-          bin\Debug\net472\System.Text.Json.dll ^
-          bin\Debug\net472\System.Threading.Tasks.Extensions.dll ^
-          bin\Debug\net472\System.ValueTuple.dll" />
-  </Target>
-
-  <Target Name="ILMergeRelease">
-    <Exec Command="$(ILMergeConsolePath) ^
-          /out:bin\Release\DixatrixFiscal.dll ^
-          bin\Release\net472\DixatrixFiscal.dll ^
-          bin\Release\net472\Microsoft.Bcl.AsyncInterfaces.dll ^
-          bin\Release\net472\RestSharp.dll ^
-          bin\Release\net472\System.Buffers.dll ^
-          bin\Release\net472\System.Memory.dll ^
-          bin\Release\net472\System.Numerics.Vectors.dll ^
-          bin\Release\net472\System.Runtime.CompilerServices.Unsafe.dll ^
-          bin\Release\net472\System.Text.Encodings.Web.dll ^
-          bin\Release\net472\System.Text.Json.dll ^
-          bin\Release\net472\System.Threading.Tasks.Extensions.dll ^
-          bin\Release\net472\System.ValueTuple.dll" />
-  </Target>
+  <ItemGroup>
+    <Reference Include="RestSharp">
+      <HintPath>..\..\RestSharp-Standalone\112.1.0\RestSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
 
 </Project>

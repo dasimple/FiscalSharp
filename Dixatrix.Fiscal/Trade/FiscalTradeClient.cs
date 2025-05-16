@@ -10,6 +10,11 @@ namespace Dixatrix.Fiscal.Trade
     [ComVisible(true)]
     public sealed class FiscalTradeClient : FiscalClient
     {
+        #region Constants
+        public const string ReportNotCreatedError = "Is Not Find Report Z";
+        public const string CustomIdNotFoundError = "Is not find eGUID";
+        #endregion
+
         #region Goods
 
         public List<JsonElement> GetGoods(bool includeImages = false)
@@ -30,21 +35,21 @@ namespace Dixatrix.Fiscal.Trade
 
         #region Fiscal receipts
 
-        public JsonElement AddFiscalReceipt(AddFiscalReceipt payload)
+        public JsonElement AddFiscalReceipt(JsonObject payload)
         {
             return CallWithToken("addFiscalReceipt", JsonSerializer.SerializeToNode(payload).AsObject());
         }
 
-        public string AddFiscalReceiptAsJson(string json)
+        public JsonElement AddFiscalReceipt(AddFiscalReceipt payload)
         {
-            var payload = JsonSerializer.Deserialize<AddFiscalReceipt>(json);
-            return PrintAsJson(() => AddFiscalReceipt(payload));
+            return AddFiscalReceipt(JsonSerializer.SerializeToNode(payload).AsObject());
         }
 
-        /* public void AddFiscalReceiptAsJson(GetGoods.Params payload)
+        public string AddFiscalReceiptAsJson(string json)
         {
-            // TODO: future for COM usability
-        } */
+            var payload = JsonSerializer.Deserialize<JsonObject>(json);
+            return PrintAsJson(() => AddFiscalReceipt(payload));
+        }
 
         public List<JsonElement> GetFiscalReceipts()
         {
@@ -82,9 +87,9 @@ namespace Dixatrix.Fiscal.Trade
             return PrintAsJson(() => GetFiscalReceiptByCustomId(id));
         }
 
-        public FiscalReceiptText GetFiscalReceiptContent(string guid)
+        public JsonElement GetFiscalReceiptContent(string guid)
         {
-            return GetItemContent<FiscalReceiptText>("gettxtFiscalReceipt", guid);
+            return GetItemContent("gettxtFiscalReceipt", guid);
         }
 
         public string GetFiscalReceiptContentAsJson(string guid)
@@ -163,6 +168,26 @@ namespace Dixatrix.Fiscal.Trade
             return PrintAsJson(() => AddReport(type, notes, comment));
         }
 
+        public JsonElement AddXReport(string notes = "", string comment = "")
+        {
+            return AddReport("2", notes, comment);
+        }
+
+        public string AddXReportAsJson(string notes = "", string comment = "")
+        {
+            return PrintAsJson(() => AddXReport(notes, comment));
+        }
+
+        public JsonElement AddZReport(string notes = "", string comment = "")
+        {
+            return AddReport("1", notes, comment);
+        }
+
+        public string AddZReportAsJson(string notes = "", string comment = "")
+        {
+            return PrintAsJson(() => AddZReport(notes, comment));
+        }
+
         public List<JsonElement> GetReports()
         {
             return ExtractList("listReport");
@@ -199,9 +224,9 @@ namespace Dixatrix.Fiscal.Trade
             return PrintAsJson(() => GetReportByCustomId(id));
         }
 
-        public ReportText GetReportContent(string guid)
+        public JsonElement GetReportContent(string guid)
         {
-            return GetItemContent<ReportText>("gettxtReport", guid);
+            return GetItemContent("gettxtReport", guid);
         }
 
         public string GetReportContentAsJson(string guid)
@@ -237,6 +262,26 @@ namespace Dixatrix.Fiscal.Trade
         public string AddServiceReceiptAsJson(string type, decimal total, string comment = "")
         {
             return PrintAsJson(() => AddServiceReceipt(type, total, comment));
+        }
+
+        public JsonElement AddPayInServiceReceipt(decimal total, string comment = "")
+        {
+            return AddServiceReceipt("1", total, comment);
+        }
+
+        public string AddPayInServiceReceiptAsJson(decimal total, string comment = "")
+        {
+            return PrintAsJson(() => AddPayInServiceReceipt(total, comment));
+        }
+
+        public JsonElement AddPayOutServiceReceipt(decimal total, string comment = "")
+        {
+            return AddServiceReceipt("2", total, comment);
+        }
+
+        public string AddPayOutServiceReceiptAsJson(decimal total, string comment = "")
+        {
+            return PrintAsJson(() => AddPayOutServiceReceipt(total, comment));
         }
 
         public List<JsonElement> GetServiceReceipts()
@@ -275,9 +320,9 @@ namespace Dixatrix.Fiscal.Trade
             return PrintAsJson(() => GetServiceReceiptByCustomId(id));
         }
 
-        public ServiceReceiptText GetServiceReceiptContent(string guid)
+        public JsonElement GetServiceReceiptContent(string guid)
         {
-            return GetItemContent<ServiceReceiptText>("gettxtServiceReceipt", guid);
+            return GetItemContent("gettxtServiceReceipt", guid);
         }
 
         public string GetServiceReceiptContentAsJson(string guid)
@@ -337,13 +382,13 @@ namespace Dixatrix.Fiscal.Trade
             return CallWithToken(action, payload);
         }
 
-        private T GetItemContent<T>(string action, string guid)
+        private JsonElement GetItemContent(string action, string guid)
         {
             var payload = new JsonObject
             {
                 { "guid", guid }
             };
-            return CallWithToken(action, payload).Deserialize<T>();
+            return CallWithToken(action, payload);
         }
 
         private string OutputItem(string action, string guid, string type)

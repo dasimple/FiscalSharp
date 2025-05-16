@@ -15,7 +15,7 @@ namespace Dixatrix.Fiscal.Trade.Symbols
         public string Comment { get; set; }
 
         [JsonPropertyName("payments")]
-        public AddFiscalReceiptPayments Payments { get; set; }
+        public Dictionary<string, decimal> Payments { get; set; }
 
         [JsonPropertyName("eguid")]
         public string ExternalId { get; set; }
