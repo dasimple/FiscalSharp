@@ -37,7 +37,7 @@ namespace Dixatrix.Fiscal.Trade
 
         public JsonElement AddFiscalReceipt(JsonObject payload)
         {
-            return CallWithToken("addFiscalReceipt", JsonSerializer.SerializeToNode(payload).AsObject());
+            return CallWithToken("addFiscalReceipt", payload);
         }
 
         public JsonElement AddFiscalReceipt(AddFiscalReceipt payload)
@@ -340,6 +340,8 @@ namespace Dixatrix.Fiscal.Trade
             return SendItem("sendServiceReceipt", guid, "1", recipient);
         }
 
+        #endregion
+
         #region QR sales
 
         public string CreateQrDraft(string json)
@@ -408,8 +410,6 @@ namespace Dixatrix.Fiscal.Trade
                 return "ERROR: " + e.Message;
             }
         }
-
-        #endregion
 
         private bool SendItem(string action, string guid, string type, string recipient)
         {

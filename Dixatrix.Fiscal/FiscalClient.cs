@@ -187,7 +187,8 @@ namespace Dixatrix.Fiscal
                 {
                     payload.Remove("token");
                     CreateSessionToken();
-                    return CallWithToken(action, payload);
+                    var cleanedPayload = payload.DeepClone().AsObject();
+                    return CallWithToken(action, cleanedPayload);
                 }
                 else
                 {
