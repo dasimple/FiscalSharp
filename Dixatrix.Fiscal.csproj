@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
+    <Version>1.1.3</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,7 +12,7 @@
 
   <ItemGroup>
     <Reference Include="RestSharp">
-      <HintPath>..\..\RestSharp-Standalone\112.1.0\RestSharp.dll</HintPath>
+      <HintPath>..\RestSharp-Standalone\112.1.0\RestSharp.dll</HintPath>
     </Reference>
     <Reference Include="System.Net.Http" />
   </ItemGroup>

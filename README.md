@@ -39,3 +39,34 @@ com.OutputServiceReceipt(“guid”, “type”)
 com.SendServiceReceipt(“guid”, “recipient”)
 
 com.CreateQrDraft(json)
+
+# Test (PowerShell)
+
+```
+# Load the assembly
+Add-Type -Path ".\Dixatrix.Fiscal.dll"
+
+# Create the client instance
+$client = New-Object Dixatrix.Fiscal.Trade.FiscalTradeClient
+
+# Setup
+$client.Connect(
+    "https://my.dixatrix.com:9443/fisctrade/",
+    "app",
+    "wasea2023"
+)
+$client.Authenticate(
+    "demo",
+    "wasea",
+    "2ce25078-ab21-4402-8205-962e6344760b",
+    "Library C# demo"
+)
+
+# Get fiscal receipts
+$client.GetFiscalReceiptsAsJson()
+$client.GetGoodsAsJson()
+$client.GetReportsAsJson()
+# $client.AddReportAsJson('{"type":"2","notes":"","comment":"Andrusha testeaza po vtoromu"}')
+# $client.OutputReport("...", "pdf")
+# $client.OutputServiceReceipt("...", "html")
+```

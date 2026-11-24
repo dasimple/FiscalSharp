@@ -178,7 +178,14 @@ namespace Dixatrix.Fiscal
                 {
                     payload = new JsonObject();
                 }
+
+                // Make sure someone by accident added this property
+                if (payload.ContainsKey("token"))
+                {
+                    payload.Remove("token");
+                }
                 payload.Add("token", sessionToken);
+
                 return Call(action, payload);
             }
             catch (FiscalException e)
