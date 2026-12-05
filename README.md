@@ -3,7 +3,7 @@ For COM:
 COMObject - Dixatrix.Fiscal.Trade.FiscalTradeClient
 
 com.Connect("url"[, "httpUser"][, "httpPassword"][, timeoutSecs])
-com.Authenticate("username", "password", "clientId"[, "notes"])
+com.Authenticate("username", "password", "clientId"[, "notes"][, "retries"])
 
 com.ExecuteAsJson("action")
 com.ExecuteWithAsJson("action", "{...}")

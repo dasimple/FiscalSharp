@@ -18,6 +18,7 @@ namespace Dixatrix.Fiscal
         private string authenticationPassword;
         private string authenticationClientId;
         private string authenticationNotes;
+        private int authenticationRetries = 1;
         private JsonElement session;
         private string sessionToken;
 
@@ -48,12 +49,13 @@ namespace Dixatrix.Fiscal
             restClient = new RestClient(clientOptions);
         }
 
-        public void Authenticate(string username, string password, string clientId, string notes = "")
+        public void Authenticate(string username, string password, string clientId, string notes = "", int retries = 1)
         {
             authenticationUsername = username;
             authenticationPassword = password;
             authenticationClientId = clientId;
             authenticationNotes = notes;
+            authenticationRetries = Math.Max(1, retries);
             ResetSession();
         }
 
@@ -166,8 +168,12 @@ namespace Dixatrix.Fiscal
             }
         }
 
-        protected JsonElement CallWithToken(string action, JsonObject payload = null)
+        protected JsonElement CallWithToken(string action, JsonObject payload = null, int? retries = null)
         {
+            if (retries == null)
+            {
+                retries = authenticationRetries;
+            }
             if (string.IsNullOrEmpty(sessionToken))
             {
                 CreateSessionToken();
@@ -190,12 +196,12 @@ namespace Dixatrix.Fiscal
             }
             catch (FiscalException e)
             {
-                if (e.Message == "Is Not Find User")
+                if (e.Message == NotFoundUserError && retries > 0)
                 {
                     payload.Remove("token");
                     CreateSessionToken();
                     var cleanedPayload = payload.DeepClone().AsObject();
-                    return CallWithToken(action, cleanedPayload);
+                    return CallWithToken(action, cleanedPayload, retries - 1);
                 }
                 else
                 {

@@ -11,6 +11,7 @@ namespace Dixatrix.Fiscal.Trade
     public sealed class FiscalTradeClient : FiscalClient
     {
         #region Constants
+        public const string EmptyListError = "Lista este nula";
         public const string ReportNotCreatedError = "Is Not Find Report Z";
         public const string CustomIdNotFoundError = "Is not find eGUID";
         #endregion
@@ -364,7 +365,7 @@ namespace Dixatrix.Fiscal.Trade
             }
             catch (FiscalException e)
             {
-                if (e.Message == "Lista este nula")
+                if (e.Message == EmptyListError)
                 {
                     return new List<JsonElement>();
                 }
