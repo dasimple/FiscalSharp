@@ -51,14 +51,14 @@ $client = New-Object Dixatrix.Fiscal.Trade.FiscalTradeClient
 
 # Setup
 $client.Connect(
-    "https://my.dixatrix.com:9443/fisctrade/",
+    "https://tst.fscal.com:6463/fisctrade",
     "app",
-    "wasea2023"
+    "tester01"
 )
 $client.Authenticate(
     "demo",
-    "wasea",
-    "2ce25078-ab21-4402-8205-962e6344760b",
+    "pass",
+    "2ec25078-ab21-4402-8205-962e6344760b",
     "Library C# demo"
 )
 
@@ -66,7 +66,7 @@ $client.Authenticate(
 $client.GetFiscalReceiptsAsJson()
 $client.GetGoodsAsJson()
 $client.GetReportsAsJson()
-# $client.AddReportAsJson('{"type":"2","notes":"","comment":"Andrusha testeaza po vtoromu"}')
+# $client.AddReportAsJson('{"type":"2","notes":"","comment":"PowerShell test"}')
 # $client.OutputReport("...", "pdf")
 # $client.OutputServiceReceipt("...", "html")
 ```
